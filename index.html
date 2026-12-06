@@ -180,6 +180,7 @@ tbody tr:hover td{background:#fafaf8}
 }
 .chart-title-row{
   display:flex;
+  flex-wrap:wrap;
   align-items:flex-start;
   justify-content:space-between;
   gap:12px;
@@ -190,6 +191,12 @@ tbody tr:hover td{background:#fafaf8}
 }
 .chart-title-row p{
   margin:5px 0 0;
+  color:var(--muted);
+  font-size:11px
+}
+.chart-value-filter{
+  display:grid;
+  gap:4px;
   color:var(--muted);
   font-size:11px
 }
@@ -228,17 +235,7 @@ tbody tr:hover td{background:#fafaf8}
   overflow-wrap:anywhere
 }
 .chart-values{
-  display:flex;
-  align-items:baseline;
-  justify-content:flex-end;
-  flex-wrap:wrap;
-  gap:0 8px;
   text-align:right
-}
-.chart-values small{
-  color:var(--muted);
-  font-size:9px;
-  white-space:nowrap
 }
 @media(max-width:1050px){
   .shared-admin-filters,
@@ -256,12 +253,6 @@ tbody tr:hover td{background:#fafaf8}
   }
   .consolidated-chart-row{
     grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,120px)!important
-  }
-  .chart-values strong{
-    font-size:11px
-  }
-  .chart-values small{
-    font-size:8px
   }
 }
 
@@ -1026,7 +1017,7 @@ tbody tr:hover td{
   gap:3px!important;
 }
 .dashboard-single-chart .chart-row{
-  padding:2px 0!important;
+  padding:4px 0!important;
 }
 .dashboard-single-chart .bar{
   height:6px;
@@ -1351,6 +1342,13 @@ tbody tr:hover td{
             <h3 id="expenseChartTitle">Gastos por categoría</h3>
             <p id="expenseChartPeriod"></p>
           </div>
+          <label class="chart-value-filter">
+            Mostrar
+            <select id="expenseChartMetric">
+              <option value="total">Valor total</option>
+              <option value="monthly">Valor mensual</option>
+            </select>
+          </label>
         </div>
         <div id="categoryChart" class="chart-list"></div>
       </section>
@@ -2761,7 +2759,8 @@ function renderDashboard(){
   const iva=rows.reduce((sum,x)=>sum+Number(x.iva||0),0);
   const issuers=new Set(rows.map(x=>x.nombre_emisor).filter(Boolean)).size;
 
-  const months=monthRangeFromDates(from,to);
+  const dates=rows.map(row=>String(row.fecha||'').slice(0,10)).filter(Boolean).sort();
+  const months=monthRangeFromDates(from||dates[0],to||dates.at(-1));
   const monthCount=Math.max(1,months.length);
   const monthlyAverage=total/monthCount;
 
@@ -2778,15 +2777,15 @@ function renderDashboard(){
     grouped[name]=(grouped[name]||0)+Number(x.total||0);
   });
 
+  const showMonthly=$('#expenseChartMetric').value==='monthly';
   const chartRows=Object.entries(grouped)
     .map(([name,totalValue])=>({
       name,
-      total:totalValue,
-      average:totalValue/monthCount
+      value:showMonthly?totalValue/monthCount:totalValue
     }))
-    .sort((a,b)=>b.total-a.total);
+    .sort((a,b)=>b.value-a.value);
 
-  const max=Math.max(1,...chartRows.map(x=>x.total));
+  const max=Math.max(1,...chartRows.map(x=>x.value));
 
   $('#expenseChartTitle').textContent='Gastos por categoría';
 
@@ -2801,11 +2800,8 @@ function renderDashboard(){
     ?chartRows.map(row=>`
       <div class="chart-row consolidated-chart-row">
         <span>${esc(row.name)}</span>
-        <div class="bar"><i style="width:${row.total/max*100}%"></i></div>
-        <div class="chart-values">
-          <strong class="money">${money(row.total)}</strong>
-          <small>Prom. mes ${money(row.average)}</small>
-        </div>
+        <div class="bar"><i style="width:${row.value/max*100}%"></i></div>
+        <strong class="money chart-values">${money(row.value)}</strong>
       </div>`).join('')
     :'<div class="empty">Sin egresos para estos filtros.</div>';
 }
@@ -3140,6 +3136,7 @@ async function init(){
   };
 
   $('#dashboardShowAll').onclick=resetSharedFilters;
+  $('#expenseChartMetric').onchange=renderDashboard;
 
   clearExpenseForm();
 
