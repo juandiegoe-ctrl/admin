@@ -176,7 +176,8 @@ tbody tr:hover td{background:#fafaf8}
 }
 .dashboard-single-chart{
   margin-top:0!important;
-  padding:12px!important
+  padding:14px clamp(12px,2vw,26px)!important;
+  background:linear-gradient(145deg,#fff,#f7f8fa)!important
 }
 .chart-title-row{
   display:flex;
@@ -230,12 +231,15 @@ tbody tr:hover td{background:#fafaf8}
   width:100%;
 }
 .consolidated-chart-row{
-  grid-template-columns:minmax(0,155px) minmax(0,1fr) auto!important;
+  grid-template-columns:minmax(0,155px) minmax(0,1fr) minmax(100px,max-content)!important;
   font-size:11px;
+  font-weight:650;
+  color:#343b48;
   overflow-wrap:anywhere
 }
 .chart-values{
-  text-align:right
+  text-align:right;
+  font-variant-numeric:tabular-nums
 }
 @media(max-width:1050px){
   .shared-admin-filters,
@@ -252,7 +256,7 @@ tbody tr:hover td{background:#fafaf8}
     width:100%
   }
   .consolidated-chart-row{
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,120px)!important
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(65px,max-content)!important
   }
 }
 
@@ -1019,8 +1023,38 @@ tbody tr:hover td{
 .dashboard-single-chart .chart-row{
   padding:4px 0!important;
 }
-.dashboard-single-chart .bar{
-  height:6px;
+.category-track{
+  --bar-light:#ffb43b;
+  --bar-dark:#d83a22;
+  position:relative;
+  height:10px;
+  border-radius:999px;
+  background:#e8ebf0;
+}
+.consolidated-chart-row:nth-child(6n+2) .category-track{--bar-light:#ffd262;--bar-dark:#c4790c}
+.consolidated-chart-row:nth-child(6n+3) .category-track{--bar-light:#b8e54b;--bar-dark:#528116}
+.consolidated-chart-row:nth-child(6n+4) .category-track{--bar-light:#45dfb4;--bar-dark:#087e73}
+.consolidated-chart-row:nth-child(6n+5) .category-track{--bar-light:#6ac5ff;--bar-dark:#2258bc}
+.consolidated-chart-row:nth-child(6n+6) .category-track{--bar-light:#d4a5ff;--bar-dark:#8042bb}
+.category-fill{
+  position:relative;
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,var(--bar-light),var(--bar-dark));
+}
+.category-fill::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:max(8px,100%);
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#ffffffb3,transparent 48%),
+    linear-gradient(135deg,var(--bar-light),var(--bar-dark) 72%);
+  box-shadow:0 2px 4px #23314740;
+  transform:translate(-50%,-50%);
 }
 .chart-bar-track{
   background:#eeeeef!important;
@@ -2800,7 +2834,9 @@ function renderDashboard(){
     ?chartRows.map(row=>`
       <div class="chart-row consolidated-chart-row">
         <span>${esc(row.name)}</span>
-        <div class="bar"><i style="width:${row.value/max*100}%"></i></div>
+        <div class="category-track" aria-hidden="true">
+          ${row.value>0?`<span class="category-fill" style="width:${row.value/max*100}%"></span>`:''}
+        </div>
         <strong class="money chart-values">${money(row.value)}</strong>
       </div>`).join('')
     :'<div class="empty">Sin egresos para estos filtros.</div>';
