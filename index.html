@@ -175,14 +175,15 @@ tbody tr:hover td{background:#fafaf8}
   white-space:nowrap
 }
 .dashboard-single-chart{
-  margin-top:2px
+  margin-top:0!important;
+  padding:12px!important
 }
 .chart-title-row{
   display:flex;
   align-items:flex-start;
   justify-content:space-between;
   gap:12px;
-  margin-bottom:14px
+  margin-bottom:8px
 }
 .chart-title-row h3{
   margin:0
@@ -222,12 +223,17 @@ tbody tr:hover td{background:#fafaf8}
   width:100%;
 }
 .consolidated-chart-row{
-  grid-template-columns:160px 1fr 185px!important
+  grid-template-columns:minmax(0,155px) minmax(0,1fr) auto!important;
+  font-size:11px;
+  overflow-wrap:anywhere
 }
 .chart-values{
-  display:grid;
-  justify-items:end;
-  gap:2px
+  display:flex;
+  align-items:baseline;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:0 8px;
+  text-align:right
 }
 .chart-values small{
   color:var(--muted);
@@ -249,7 +255,7 @@ tbody tr:hover td{background:#fafaf8}
     width:100%
   }
   .consolidated-chart-row{
-    grid-template-columns:105px 1fr 135px!important
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,120px)!important
   }
   .chart-values strong{
     font-size:11px
@@ -888,9 +894,6 @@ main{
   padding:20px!important;
   box-shadow:none!important;
 }
-.dashboard-single-chart{
-  margin-top:18px!important;
-}
 .chart-title-row h3,
 .card h3{
   font-size:15px!important;
@@ -1012,6 +1015,21 @@ tbody tr:hover td{
 }
 .chart-row{
   padding:9px 0!important;
+}
+#dashboardKpis{
+  margin-bottom:14px!important;
+}
+#dashboardKpis .kpi{
+  min-height:0!important;
+}
+.dashboard-single-chart .chart-list{
+  gap:3px!important;
+}
+.dashboard-single-chart .chart-row{
+  padding:2px 0!important;
+}
+.dashboard-single-chart .bar{
+  height:6px;
 }
 .chart-bar-track{
   background:#eeeeef!important;
@@ -2741,8 +2759,6 @@ function renderDashboard(){
 
   const total=rows.reduce((sum,x)=>sum+Number(x.total||0),0);
   const iva=rows.reduce((sum,x)=>sum+Number(x.iva||0),0);
-  const paidTotal=rows.filter(x=>x.pagado===true).reduce((sum,x)=>sum+Number(x.total||0),0);
-  const coursedTotal=rows.filter(x=>x.pagado!==true).reduce((sum,x)=>sum+Number(x.total||0),0);
   const issuers=new Set(rows.map(x=>x.nombre_emisor).filter(Boolean)).size;
 
   const months=monthRangeFromDates(from,to);
@@ -2751,8 +2767,6 @@ function renderDashboard(){
 
   $('#dashboardKpis').innerHTML=`
     <div class="kpi"><small>Egresos periodo</small><strong>${money(total)}</strong></div>
-    <div class="kpi"><small>Pagado</small><strong>${money(paidTotal)}</strong></div>
-    <div class="kpi"><small>Cursado</small><strong>${money(coursedTotal)}</strong></div>
     <div class="kpi"><small>IVA periodo</small><strong>${money(iva)}</strong></div>
     <div class="kpi"><small>Promedio mensual</small><strong>${money(monthlyAverage)}</strong></div>
     <div class="kpi"><small>Emisores</small><strong>${issuers}</strong></div>`;
